@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沙丘3 聽力特訓</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, quiet and warm, a desert field journal
+   IDEA a Fremen-style desert almanac: each day is one step across the dunes toward the premiere
+   PICTURE a dusk dune scene with two moons and a rising sandworm, the countdown in its sky
+   COLOUR sand ground, dark umber ink, spice orange accent, night indigo for the sky band
+   TYPE Marcellus for English words and headings + Noto Sans TC for text
+   LAYOUT scene band on top with title and countdown; today's task card; tabs of tools below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f3e7cf,#15110d);--ink:light-dark(#2b1b0f,#f2e6cf);--card:light-dark(#fbf4e4,#211a13);--line:light-dark(#dcc69e,#3b2f23);--spice:light-dark(#b84a14,#e8813f);--muted:light-dark(#6b5641,#bba78a);--ok:light-dark(#3f6b2e,#9ccc7a);--bad:light-dark(#a4281b,#ff8b7a);--soft:light-dark(#ecdcbc,#2a2118)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:Marcellus,Georgia,serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{position:relative;height:clamp(260px,34vw,360px);background:#1f2547;color:#f6ead2;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-top:clamp(20px,4vw,40px)}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;color:#e9d7b5;max-width:30em}
+.count{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.count b{display:block;font-family:Marcellus,serif;font-size:clamp(34px,5vw,48px);line-height:1;color:#ffb46b;white-space:nowrap}
+.count span{font-size:14px;color:#e9d7b5}
+.today{margin-top:-28px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;box-shadow:0 6px 18px rgb(0 0 0/.12)}
+.today .d{font-family:Marcellus,serif;font-size:28px;color:var(--spice);white-space:nowrap}
+.today p{margin:0}
+.today small{color:var(--muted);display:block;font-size:14px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--spice)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--spice) 60%,transparent);outline-offset:2px}
+button.pri{background:var(--spice);border-color:var(--spice);color:#fff}
+button.pri:hover{filter:brightness(1.08)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:28px 0 18px;border-bottom:1px solid var(--line)}
+nav.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px}
+nav.tabs button[aria-selected=true]{border-bottom-color:var(--spice);color:var(--spice);font-weight:700}
+section.panel{display:none;padding-bottom:56px}
+section.panel.on{display:block}
+h2{font-size:24px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px}
+.prog{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:6px 0 18px}
+.prog i{display:block;height:100%;background:var(--spice);width:0;transition:width .4s}
+.week{margin:22px 0 8px;font-size:18px}
+.days{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.days li{display:grid;grid-template-columns:44px 92px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.days li.now{background:color-mix(in srgb,var(--spice) 10%,transparent)}
+.days li.done .t{color:var(--muted);text-decoration:line-through}
+.days .dt{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-size:15px}
+.days li.now .dt{color:var(--spice);font-weight:700}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--spice);margin:10px}
+.days .go{min-height:36px;padding:4px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.flash{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;margin:14px 0;position:relative}
+.flash .w{font-family:Marcellus,serif;font-size:clamp(34px,6vw,54px);line-height:1.1}
+.flash .ph{color:var(--muted);margin-top:6px}
+.flash .back{margin-top:14px;font-size:20px}
+.flash .ex{margin-top:8px;color:var(--muted);font-size:16px;max-width:32em}
+.flash .meta{position:absolute;top:12px;left:16px;font-size:14px;color:var(--muted)}
+.flash .tag{position:absolute;top:12px;right:16px;font-size:14px}
+.tag.k{color:var(--ok)}.tag.r{color:var(--bad)}
+select,input[type=text],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select{width:auto}
+textarea{min-height:90px;resize:vertical}
+label{font-size:15px;color:var(--muted)}
+.sent{font-family:Marcellus,serif;font-size:22px;line-height:1.5;margin:12px 0}
+.sent .g{color:var(--ok)}.sent .m{color:var(--bad);text-decoration:underline}
+.zh{color:var(--muted)}
+.range{display:flex;align-items:center;gap:10px}
+input[type=range]{accent-color:var(--spice);width:160px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.opts button{text-align:left;min-height:56px}
+.opts button.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opts button.n{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.qw{font-family:Marcellus,serif;font-size:clamp(30px,5vw,44px);margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+.steps{margin:0;padding-left:1.3em}
+.steps li{margin:4px 0}
+.steps li.ck{color:var(--muted);text-decoration:line-through}
+.log{list-style:none;padding:0;margin:16px 0 0}
+.log li{border-top:1px solid var(--line);padding:12px 0}
+.log h4{margin:0;font-size:17px}
+.log p{margin:4px 0;font-size:15px}
+.log .x{float:right;min-height:36px;padding:2px 10px;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:500}
+td.en{font-size:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.note{font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}#worm{animation:none!important}}
+@keyframes rise{0%,100%{transform:translateY(14px)}50%{transform:translateY(0)}}
+#worm{animation:rise 7s ease-in-out infinite}
+@media(max-width:600px){
+.today{grid-template-columns:minmax(0,1fr)}
+.days li{grid-template-columns:44px minmax(0,1fr);row-gap:2px}
+.days .dt{grid-column:2}
+.days .t{grid-column:2}
+.days .go{grid-column:2;justify-self:start}
+.days li .cb{grid-row:1/4}
+.opts,.grid2{grid-template-columns:minmax(0,1fr)}
+table{font-size:14px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-family:"Noto Sans TC",sans-serif;font-size:13px;flex:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2547"/><stop offset=".62" stop-color="#7a3b45"/><stop offset="1" stop-color="#e0864a"/></linearGradient>
+<linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9773d"/><stop offset="1" stop-color="#8a4220"/></linearGradient>
+<linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5a15b"/><stop offset="1" stop-color="#b86a31"/></linearGradient>
+<linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c787"/><stop offset="1" stop-color="#d58f4b"/></linearGradient>
+</defs>
+<rect width="1200" height="360" fill="url(#sky)"/>
+<circle cx="960" cy="78" r="34" fill="#f4e4c4" opacity=".9"/>
+<circle cx="1040" cy="118" r="14" fill="#f4e4c4" opacity=".7"/>
+<path d="M0 250 Q180 200 360 236 T760 222 T1200 238 V360 H0Z" fill="#a55a35" opacity=".55"/>
+<g id="worm"><path d="M820 300 C830 170 930 150 960 230 L938 300Z" fill="#5a2e1a"/><path d="M826 300 C836 190 920 170 946 236" fill="none" stroke="#7a4426" stroke-width="5" stroke-dasharray="3 14"/><ellipse cx="948" cy="226" rx="18" ry="10" fill="#2e160b" transform="rotate(-30 948 226)"/></g>
+<path d="M0 282 Q220 236 470 276 T900 268 T1200 280 V360 H0Z" fill="url(#d1)"/>
+<path d="M0 312 Q300 274 560 306 T1200 300 V360 H0Z" fill="url(#d2)"/>
+<path d="M0 340 Q260 318 620 336 T1200 332 V360 H0Z" fill="url(#d3)"/>
+<path d="M470 276 Q520 300 600 304" fill="none" stroke="#f3c787" stroke-width="2" opacity=".5"/>
+</svg>
+<div class="wrap">
+<h1>沙丘3 聽力特訓</h1>
+<p class="sub">11/26 到 12/16 台灣首映，21 天，每天 30 分鐘。</p>
+<div class="count"><div><b id="cd">–</b><span>天後首映</span></div><div><b id="pc">0/21</b><span>天已完成</span></div></div>
+<p class="sub" id="syncS" style="font-size:14px">進度存在這個瀏覽器</p>
+</div>
+</header>
+
+<main class="wrap">
+<div class="today" id="today"></div>
+
+<nav class="tabs" role="tablist" id="tabs">
+<button role="tab" data-t="plan" aria-selected="true">每日任務</button>
+<button role="tab" data-t="cards">字卡</button>
+<button role="tab" data-t="dict">聽寫跟讀</button>
+<button role="tab" data-t="quiz">小測驗</button>
+<button role="tab" data-t="log">精聽筆記</button>
+<button role="tab" data-t="cast">角色表</button>
+<button role="tab" data-t="sync">雲端同步</button>
+</nav>
+
+<section class="panel on" id="p-plan">
+<h2>21 天任務</h2>
+<p class="lead">完成就打勾。漏掉的不用補，接著做下一天。</p>
+<div class="prog"><i id="bar"></i></div>
+<div id="plan"></div>
+</section>
+
+<section class="panel" id="p-cards">
+<h2>字卡</h2>
+<p class="lead">點卡片翻面，按「播放發音」聽唸法。鍵盤：空白鍵翻面，左右鍵換張。</p>
+<div class="row">
+<select id="deck" aria-label="選擇字卡組"><option value="names">沙丘專有名詞</option><option value="words">劇情高頻字</option><option value="all">全部</option></select>
+<label class="row" style="gap:4px"><input type="checkbox" id="onlyR">只看還不熟</label>
+<span class="note" id="kn"></span>
+</div>
+<div class="card flash" id="flash" tabindex="0" role="button" aria-label="翻面"></div>
+<div class="row">
+<button id="cPrev">上一張</button>
+<button id="cSay">播放發音</button>
+<button id="cBad">還不熟</button>
+<button id="cOk" class="pri">認識了</button>
+<button id="cNext">下一張</button>
+</div>
+</section>
+
+<section class="panel" id="p-dict">
+<h2>聽寫跟讀</h2>
+<p class="lead">先聽，打出你聽到的句子，再對答案。最後跟著唸 3 次，模仿語調和停頓。句子是依照劇情寫的練習句。</p>
+<div class="card">
+<div class="row" style="justify-content:space-between">
+<span class="note" id="dNo"></span>
+<div class="range"><label for="rate">語速</label><input type="range" id="rate" min="0.6" max="1.1" step="0.05" value="0.85"><span id="rateV" class="note"></span></div>
+</div>
+<div class="row" style="margin:12px 0">
+<button id="dPlay" class="pri">播放句子</button>
+<button id="dSlow">慢速再聽</button>
+</div>
+<label for="dIn">你聽到的句子</label>
+<input type="text" id="dIn" autocomplete="off" spellcheck="false" placeholder="Type what you hear">
+<div class="row" style="margin-top:12px">
+<button id="dCheck">對答案</button>
+<button id="dShadow">跟讀 3 次</button>
+<button id="dNext">下一句</button>
+</div>
+<div id="dOut"></div>
+</div>
+</section>
+
+<section class="panel" id="p-quiz">
+<h2>小測驗</h2>
+<p class="lead">每輪 10 題。「看字選意思」練字義，「聽音選字」練耳朵。</p>
+<div class="row"><select id="qMode" aria-label="測驗模式"><option value="read">看字選意思</option><option value="listen">聽音選字</option></select><button id="qStart" class="pri">開始新一輪</button></div>
+<div class="card" id="quiz" style="margin-top:14px"></div>
+</section>
+
+<section class="panel" id="p-log">
+<h2>精聽筆記</h2>
+<p class="lead">看電影或預告時，每精聽一段就記一筆。照下面 4 步驟走，點一下步驟就劃掉。</p>
+<div class="card">
+<ol class="steps" id="steps">
+<li>盲聽 2 遍，寫下聽到的關鍵字</li>
+<li>開英文字幕看 1 遍，圈出聽不出來的字</li>
+<li>關掉字幕再聽 1 遍，確認這次聽得出來</li>
+<li>挑 3 句跟讀，模仿語調和停頓</li>
+</ol>
+<form id="lf" class="grid2" style="margin-top:16px">
+<div><label for="lMat">素材</label><input type="text" id="lMat" placeholder="例：第二部 Paul 與 Chani"></div>
+<div><label for="lTime">時間點</label><input type="text" id="lTime" placeholder="例：1:12:30–1:14:00"></div>
+<div><label for="lHeard">聽得出的關鍵字</label><input type="text" id="lHeard"></div>
+<div><label for="lMiss">聽不出來的字</label><input type="text" id="lMiss"></div>
+<div class="full"><label for="lNote">想跟讀的句子或心得</label><textarea id="lNote"></textarea></div>
+<div class="full"><button class="pri" type="submit">存成一筆</button></div>
+</form>
+</div>
+<ul class="log" id="logList"></ul>
+<p class="note">連結 Google Drive 後，筆記會自動備份，換裝置也看得到。</p>
+</section>
+
+<section class="panel" id="p-cast">
+<h2>角色表</h2>
+<p class="lead">先把名字聽熟，對話就不容易斷掉。點英文名可以聽發音。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>英文名</th><th>中文</th><th>演員</th><th>聽力重點</th></tr></thead><tbody id="cast"></tbody></table></div>
+</section>
+<section class="panel" id="p-sync">
+<h2>雲端同步</h2>
+<p class="lead">把打勾進度、字卡熟悉度、測驗成績和精聽筆記存到你的 Google Drive，檔名 dune3-listening-progress.json。頁面只能看到自己建立的這個檔案，看不到你 Drive 裡的其他東西。</p>
+<div class="card">
+<p id="gStat" style="margin-top:0"><b>尚未連結</b></p>
+<div class="row">
+<button id="gConn" class="pri">連結 Google Drive</button>
+<button id="gNow">立即同步</button>
+<button id="gOff">中斷連結</button>
+</div>
+<p class="note">每次打開頁面，按一次「立即同步」載入雲端進度；之後每次變更約 3 秒後自動上傳。授權每小時過期一次，過期時再按一次「立即同步」。</p>
+</div>
+<details class="card" style="margin-top:14px" id="gSetup">
+<summary style="cursor:pointer;font-weight:700">第一次設定：Google OAuth Client ID</summary>
+<ol>
+<li>到 <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> 建一個專案（例如 dune3-listening）。</li>
+<li>「API 和服務」→「程式庫」，啟用 <b>Google Drive API</b>。</li>
+<li>「OAuth 同意畫面」：選「外部」，把自己的 Gmail 加進「測試使用者」。</li>
+<li>「憑證」→「建立憑證」→「OAuth 用戶端 ID」，類型選「網頁應用程式」。</li>
+<li>「已授權的 JavaScript 來源」填這個頁面的網址開頭：<code id="gOrigin"></code></li>
+<li>複製用戶端 ID（結尾是 .apps.googleusercontent.com），貼到下面儲存。</li>
+</ol>
+<label for="gCid">OAuth Client ID</label>
+<div class="row"><input type="text" id="gCid" spellcheck="false" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com" style="flex:1"><button id="gSave">儲存</button></div>
+</details>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const NAMES=[
+["Arrakis","厄拉科斯（沙丘星）","uh-RAK-is","香料唯一的產地"],
+["spice / melange","香料","MEL-ahnj","全宇宙最貴的資源"],
+["Fremen","弗瑞曼人","FREH-men","沙漠原住民"],
+["sandworm","沙蟲","SAND-worm","弗瑞曼人尊稱為 Shai-Hulud"],
+["Shai-Hulud","沙蟲（尊稱）","shy-hoo-LOOD","弗瑞曼人的神聖稱呼"],
+["Muad'Dib","穆阿迪布","MOO-ah-deeb","保羅的弗瑞曼名字"],
+["Usul","烏蘇","OO-sool","荃妮私下叫保羅的名字"],
+["Lisan al-Gaib","天外之音（救世主）","lee-SAHN al-GAYB","信徒的呼喊"],
+["Bene Gesserit","貝尼潔瑞教會","BEN-ee JESS-er-it","操控血脈的女修會"],
+["Reverend Mother","聖母","REV-er-end","教會長老"],
+["Kwisatz Haderach","魁薩茲哈德拉赫","KWIZ-atz HAD-er-ack","超人預言"],
+["Atreides","亞崔迪家族","uh-TRAY-uh-deez","保羅的家族"],
+["Harkonnen","哈肯家族","HAR-kuh-nen","亞崔迪的宿敵"],
+["Imperium","帝國","im-PEER-ee-um","保羅統治的宇宙"],
+["Emperor","皇帝","EM-per-er","Paul is Emperor now"],
+["Spacing Guild","太空公會","SPAY-sing gild","掌控星際航行"],
+["Guild Navigator","公會領航員","NAV-ih-gay-ter","陰謀勢力之一"],
+["Tleilaxu","特萊拉克斯人","tlay-LAX-oo","Scytale 的勢力"],
+["Face Dancer","變臉者","FAYSS DAN-ser","可變成任何人"],
+["ghola","複製人","GOH-luh","用死者細胞做出的人"],
+["Mentat","門塔特（人腦計算師）","MEN-tat",""],
+["sietch","穴地","SEE-etch","弗瑞曼人的家"],
+["stillsuit","蒸餾服","STILL-soot","回收水分的衣服"],
+["jihad / holy war","聖戰","jih-HAHD","本集核心背景"]];
+const WORDS=[
+["prophecy","預言","PROF-uh-see","The prophecy said he would come."],
+["vision","幻象","VIZH-un","He cannot stop the visions."],
+["prescience","預知能力","PRESH-ens","His prescience shows him the future."],
+["conspiracy","陰謀","kun-SPEER-uh-see","There is a conspiracy against the Emperor."],
+["plot","陰謀；策劃","plot","They plot to kill him."],
+["betray","背叛","bih-TRAY","Who will betray him first?"],
+["traitor","叛徒","TRAY-ter","There is a traitor in the palace."],
+["loyalty","忠誠","LOY-ul-tee","Loyalty is rare here."],
+["rebellion","叛亂","rih-BEL-yun","The rebellion is growing."],
+["assassinate","暗殺","uh-SAS-uh-nayt","They want to assassinate him."],
+["throne","王位","throhn","He sits on the throne."],
+["reign","統治期","rayn","His reign is full of blood."],
+["heir","繼承人","air","The Emperor needs an heir."],
+["bloodline","血脈","BLUD-line","They want to control his bloodline."],
+["worship","崇拜","WUR-ship","The people worship him."],
+["fanatic","狂熱信徒","fuh-NAT-ik","His fanatics will die for him."],
+["sacrifice","犧牲","SAK-rih-fyss","Every victory needs a sacrifice."],
+["destiny","命運","DES-tih-nee","He cannot escape his destiny."],
+["consequence","後果","KON-sih-kwens","Now he faces the consequences."],
+["the price","代價","price","Power always has a price."]];
+const SENT=[
+["Paul is the Emperor now, but he cannot escape his visions.","保羅現在是皇帝，但他逃不出自己的幻象。"],
+["Someone in the palace is planning to betray him.","宮裡有人打算背叛他。"],
+["The Fremen worship him like a god.","弗瑞曼人把他當神一樣崇拜。"],
+["Billions of people died in his holy war.","數十億人死於他的聖戰。"],
+["A Face Dancer can look like anyone.","變臉者可以變成任何人的樣子。"],
+["Duncan came back from the dead as a ghola.","鄧肯以複製人的身分死而復生。"],
+["Chani does not trust the princess.","荃妮不信任公主。"],
+["Every choice he makes has a price.","他做的每個選擇都有代價。"],
+["The Bene Gesserit want control of his bloodline.","貝尼潔瑞想掌控他的血脈。"],
+["We have to find out who is behind this plot.","我們得查出這個陰謀背後是誰。"],
+["If you stay loyal, you will be protected.","只要你保持忠誠，就會受到保護。"],
+["He has seen the future, and he is afraid of it.","他看過未來，而且害怕它。"],
+["The rebels are hiding somewhere in the desert.","反抗者躲在沙漠的某處。"],
+["Nobody can stop what has already begun.","已經開始的事，沒有人能阻止。"],
+["Stay still. The sandworm can feel every step.","別動，沙蟲感覺得到每一步。"],
+["She knew the truth, but she kept it secret.","她知道真相，卻沒有說出來。"],
+["The Guild will not help us unless we pay.","除非我們付錢，否則公會不會幫我們。"],
+["He wanted to be a man, not a messiah.","他想當一個普通人，不是救世主。"],
+["Tell me what you saw in your dream.","告訴我你在夢裡看到了什麼。"],
+["They will try to kill you before the sun rises.","他們會在日出之前想辦法殺你。"]];
+const CAST=[
+["Paul Atreides / Muad'Dib / Usul","保羅亞崔迪","Timothée Chalamet","主角，台詞最多；三個名字都會被叫到"],
+["Chani","荃妮","Zendaya","語速快、口語化"],
+["Alia Atreides","厄莉婭","Anya Taylor-Joy","保羅的妹妹，本集首次以成人登場"],
+["Princess Irulan","伊勒蘭公主","Florence Pugh","正式、宮廷式英語"],
+["Scytale","斯凱塔爾","Robert Pattinson","新反派，可變臉的 Face Dancer"],
+["Duncan Idaho / Hayt","鄧肯／海特","Jason Momoa","第一集已死，以複製人身分回歸"],
+["Lady Jessica","潔西卡夫人","Rebecca Ferguson","常用耳語、低聲說話"],
+["Stilgar","史帝加","Javier Bardem","西班牙口音，需要習慣"],
+["Leto II / Ghanima","雷托二世／甘尼瑪","Nakoa-Wolf Momoa / Ida Brooke","保羅與荃妮的雙胞胎"]];
+const W1="第一週 打底：劇情＋名詞",W2="第二週 精聽：第二集開英文字幕",W3="第三週 衝刺：無字幕";
+const PLAN=[
+["2026-11-26","讀第一、2 集中文劇情摘要；字卡加入前 10 個專有名詞","cards",W1],
+["2026-11-27","看第三部前導預告（中字），對照角色表認人；字卡 +10","cast",W1],
+["2026-11-28","《沙丘》第一集前半，中文字幕；記下 5 句喜歡的台詞原文","log",W1],
+["2026-11-29","第一集後半，中文字幕；再記 5 句","log",W1],
+["2026-11-30","從第一集挑 3 分鐘對話，走一次精聽流程","log",W1],
+["2026-12-01","第三部前導預告盲聽 → 聽寫 → 對英字","dict",W1],
+["2026-12-02","字卡總複習；跟讀 3 句","quiz",W1],
+["2026-12-03","《沙丘：第二部》開頭 30 分鐘，英文字幕","log",W2],
+["2026-12-04","第三部正式預告聽寫；高頻字加入字卡","cards",W2],
+["2026-12-05","第二部中段，英文字幕；挑一段精聽","log",W2],
+["2026-12-06","第二部後段，英文字幕；挑一段精聽","log",W2],
+["2026-12-07","精聽 Paul 與 Chani 的對話片段，跟讀 3 句","dict",W2],
+["2026-12-08","精聽 Jessica／Bene Gesserit 片段（耳語、低聲，最難聽）","log",W2],
+["2026-12-09","看一支 Chalamet 或 Zendaya 的宣傳訪談，先不開字幕","log",W2],
+["2026-12-10","終極預告無字幕聽 3 遍，再開字幕對答案","dict",W3],
+["2026-12-11","（選做，會有雷）讀 Dune Messiah 英文劇情摘要；不想被雷就改聽 Pattinson 訪談","log",W3],
+["2026-12-12","第二部最後 40 分鐘無字幕；記下聽不懂的時間點","log",W3],
+["2026-12-13","自選前兩集最喜歡的片段，無字幕重看","log",W3],
+["2026-12-14","字卡全部複習一輪，跳過已熟的","quiz",W3],
+["2026-12-15","三支預告連看無字幕；早睡","dict",W3],
+["2026-12-16","出門前翻一次專有名詞；看片時耳朵先、字幕後","cards","12/16 觀影日"]];
+const WK="日一二三四五六";
+const $=id=>document.getElementById(id);
+/* Google OAuth Client ID：可直接填在這裡，或在「雲端同步」分頁貼上 */
+const CFG_CLIENT_ID="";
+const SYNC=["done","known","logs","di","dsc","best"];
+let onLocalChange=()=>{};
+const S={quiet:false,get(k,d){try{const v=localStorage.getItem("dune3:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("dune3:"+k,JSON.stringify(v));if(SYNC.includes(k)&&!S.quiet){localStorage.setItem("dune3:updated",String(Date.now()));onLocalChange()}}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)};
+const ss=window.speechSynthesis;
+const voice=()=>{try{const v=ss.getVoices();return v.find(x=>/en-US/i.test(x.lang)&&/Google|Samantha|Aria|Jenny|Natural/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))}catch(e){return null}};
+const speak=(t,rate)=>new Promise(r=>{try{if(!ss){toast("這個瀏覽器不支援語音播放");return r()}ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=rate||0.9;const v=voice();if(v)u.voice=v;u.onend=r;u.onerror=r;ss.speak(u)}catch(e){toast("語音播放失敗");r()}});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();const todayISO=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const dayMs=864e5;
+const premiere=new Date(2026,11,16);
+const left=Math.round((premiere-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/dayMs);
+$("cd").textContent=left>0?left:(left===0?"今天":"已上映");
+if(left===0)$("cd").nextElementSibling.textContent="首映";
+if(left<0)$("cd").nextElementSibling.textContent="";
+
+/* tabs */
+const show=t=>{document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll("section.panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));S.set("tab",t)};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)});
+const TOOL={cards:"字卡",dict:"聽寫跟讀",quiz:"小測驗",log:"精聽筆記",cast:"角色表"};
+
+/* plan */
+let done=S.get("done",{});
+const fmt=iso=>{const d=new Date(iso+"T00:00:00");return (d.getMonth()+1)+"/"+d.getDate()+"（"+WK[d.getDay()]+"）"};
+const curIdx=()=>{let i=PLAN.findIndex(p=>p[0]===todayISO);if(i<0)i=todayISO<PLAN[0][0]?0:PLAN.length-1;return i};
+const drawPlan=()=>{let h="",wk="";PLAN.forEach((p,i)=>{if(p[3]!==wk){if(wk)h+="</ul>";wk=p[3];h+='<h3 class="week">'+wk+'</h3><ul class="days">'}const c=p[0]===todayISO?" now":"";h+='<li class="'+(done[p[0]]?"done":"")+c+'"><span class="cb"><input type="checkbox" id="d'+i+'" data-i="'+i+'"'+(done[p[0]]?" checked":"")+' aria-label="完成 '+fmt(p[0])+'"></span><span class="dt">'+fmt(p[0])+'</span><span class="t">'+p[1]+'</span><button class="go" data-t="'+p[2]+'">去'+TOOL[p[2]]+'</button></li>'});h+="</ul>";$("plan").innerHTML=h;
+const n=PLAN.filter(p=>done[p[0]]).length;$("pc").textContent=n+"/21";$("bar").style.width=(n/21*100)+"%";
+const i=curIdx(),p=PLAN[i];$("today").innerHTML='<span class="d">'+fmt(p[0]).replace(/（.*/,"")+'</span><p><small>'+(p[0]===todayISO?"今天的任務 · 第 "+(i+1)+" 天":"第 "+(i+1)+" 天")+'</small>'+p[1]+'</p><div class="row"><label class="row" style="gap:0"><input type="checkbox" id="tdk" data-i="'+i+'"'+(done[p[0]]?" checked":"")+'>完成</label><button class="pri" data-t="'+p[2]+'">開始：'+TOOL[p[2]]+'</button></div>'};
+document.addEventListener("change",e=>{const c=e.target;if(c.matches("input[data-i]")){const k=PLAN[+c.dataset.i][0];if(c.checked)done[k]=1;else delete done[k];S.set("done",done);drawPlan();if(c.checked)toast("做得好，又往沙丘前進一步")}});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b&&!b.closest("#tabs")){show(b.dataset.t);$("tabs").scrollIntoView({behavior:"smooth",block:"start"})}});
+drawPlan();
+
+/* flashcards */
+let known=S.get("known",{}),ci=0,flip=false;
+const deck=()=>{const v=$("deck").value;let d=v==="names"?NAMES:v==="words"?WORDS:NAMES.concat(WORDS);if($("onlyR").checked)d=d.filter(w=>!known[w[0]]);return d};
+const drawCard=()=>{const d=deck(),f=$("flash");const all=NAMES.concat(WORDS),kc=all.filter(w=>known[w[0]]).length;$("kn").textContent="已認識 "+kc+"/"+all.length;if(!d.length){f.innerHTML='<div class="w">全部認識了</div><div class="ph">取消「只看還不熟」可以再複習一輪</div>';return}ci=(ci+d.length)%d.length;const w=d[ci];const isN=NAMES.includes(w);
+f.innerHTML='<span class="meta">'+(ci+1)+" / "+d.length+'</span><span class="tag '+(known[w[0]]?"k":"r")+'">'+(known[w[0]]?"認識":"還不熟")+'</span><div class="w">'+esc(w[0])+'</div><div class="ph">'+esc(w[2])+'</div>'+(flip?'<div class="back">'+esc(w[1])+'</div><div class="ex'+(isN?'':' en')+'">'+esc(w[3])+'</div>':'<div class="ph" style="margin-top:14px">點一下看中文</div>')};
+const cur=()=>deck()[ci];
+$("flash").addEventListener("click",()=>{flip=!flip;drawCard()});
+$("flash").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip=!flip;drawCard()}});
+document.addEventListener("keydown",e=>{if(!$("p-cards").classList.contains("on")||e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight"){ci++;flip=false;drawCard()}if(e.key==="ArrowLeft"){ci--;flip=false;drawCard()}});
+$("cNext").onclick=()=>{ci++;flip=false;drawCard()};
+$("cPrev").onclick=()=>{ci--;flip=false;drawCard()};
+$("cSay").onclick=()=>{const w=cur();if(w)speak(w[0].split(" / ")[0],0.8)};
+$("cOk").onclick=()=>{const w=cur();if(!w)return;known[w[0]]=1;S.set("known",known);flip=false;if(!$("onlyR").checked)ci++;drawCard()};
+$("cBad").onclick=()=>{const w=cur();if(!w)return;delete known[w[0]];S.set("known",known);flip=false;ci++;drawCard()};
+$("deck").onchange=()=>{ci=0;flip=false;drawCard()};
+$("onlyR").onchange=()=>{ci=0;flip=false;drawCard()};
+drawCard();
+
+/* dictation */
+let di=S.get("di",0)%SENT.length;
+const rate=()=>+$("rate").value;
+const showRate=()=>{$("rateV").textContent=rate().toFixed(2)+"x"};$("rate").oninput=showRate;showRate();
+const drawD=()=>{$("dNo").textContent="第 "+(di+1)+" / "+SENT.length+" 句";$("dIn").value="";$("dOut").innerHTML=""};
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+const check=()=>{const tgt=SENT[di][0],raw=tgt.split(/\s+/),t=raw.map(w=>norm(w)[0]||""),u=norm($("dIn").value);
+const L=Array.from({length:t.length+1},()=>new Array(u.length+1).fill(0));for(let i=t.length-1;i>=0;i--)for(let j=u.length-1;j>=0;j--)L[i][j]=t[i]===u[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+const hit=new Array(t.length).fill(false);let i=0,j=0;while(i<t.length&&j<u.length){if(t[i]===u[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+const n=hit.filter(Boolean).length,pct=Math.round(n/t.length*100);
+$("dOut").innerHTML='<p class="sent">'+raw.map((w,k)=>'<span class="'+(hit[k]?"g":"m")+'">'+esc(w)+'</span>').join(" ")+'</p><p class="zh">'+esc(SENT[di][1])+'</p><p class="note">聽對 '+n+" / "+t.length+" 字（"+pct+"%）。紅色底線是漏掉或拼錯的字，再聽一次注意它們。</p>";
+const sc=S.get("dsc",{});sc[di]=Math.max(sc[di]||0,pct);S.set("dsc",sc)};
+$("dPlay").onclick=()=>speak(SENT[di][0],rate());
+$("dSlow").onclick=()=>speak(SENT[di][0],0.6);
+$("dCheck").onclick=check;
+$("dIn").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+$("dNext").onclick=()=>{di=(di+1)%SENT.length;S.set("di",di);drawD()};
+let shadowing=false;
+$("dShadow").onclick=async()=>{if(shadowing)return;shadowing=true;const s=SENT[di][0],gap=Math.max(2500,s.split(" ").length*480);for(let k=1;k<=3;k++){toast("第 "+k+" 次：聽完跟著唸");await speak(s,rate());await wait(gap)}toast("跟讀完成");shadowing=false};
+drawD();
+
+/* quiz */
+let Q=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const POOL=NAMES.concat(WORDS);
+const startQ=()=>{const mode=$("qMode").value;Q={mode,i:0,score:0,ans:null,qs:shuffle(POOL).slice(0,10).map(w=>({w,opts:shuffle([w].concat(shuffle(POOL.filter(x=>x!==w)).slice(0,3)))}))};drawQ();if(mode==="listen")speak(Q.qs[0].w[0].split(" / ")[0],0.85)};
+const drawQ=()=>{const box=$("quiz");if(!Q){box.innerHTML='<p class="qw">準備好了嗎？</p><p class="note">選好模式，按「開始新一輪」。上一輪最佳成績：'+S.get("best",0)+' / 10</p>';return}
+if(Q.i>=10){const b=Math.max(S.get("best",0),Q.score);S.set("best",b);box.innerHTML='<p class="qw">'+Q.score+' / 10</p><p>'+(Q.score>=8?"很穩，明天換另一個模式試試。":Q.score>=5?"不錯，去字卡把錯的再看一次。":"先回字卡多翻幾輪，再來挑戰。")+'</p><p class="note">最佳成績：'+b+' / 10</p>';return}
+const q=Q.qs[Q.i],L=Q.mode==="read";
+box.innerHTML='<p class="note">第 '+(Q.i+1)+' / 10 題 · 得分 '+Q.score+'</p>'+(L?'<p class="qw">'+esc(q.w[0])+'</p>':'<p class="qw">聽一聽，是哪個字？</p><button id="qSay">再聽一次</button>')+'<div class="opts">'+q.opts.map((o,k)=>{let c="";if(Q.ans!==null){if(o===q.w)c="y";else if(k===Q.ans)c="n"}return '<button data-k="'+k+'" class="'+c+(L?'':' en')+'">'+esc(L?o[1]:o[0])+'</button>'}).join("")+'</div>'+(Q.ans!==null?'<p class="zh">'+esc(q.w[0])+' · '+esc(q.w[1])+' · '+esc(q.w[2])+'</p><button class="pri" id="qNext">下一題</button>':"");
+const s=$("qSay");if(s)s.onclick=()=>speak(q.w[0].split(" / ")[0],0.85);
+const nx=$("qNext");if(nx)nx.onclick=()=>{Q.i++;Q.ans=null;drawQ();if(Q.mode==="listen"&&Q.i<10)speak(Q.qs[Q.i].w[0].split(" / ")[0],0.85)}};
+$("quiz").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b||!Q||Q.ans!==null)return;Q.ans=+b.dataset.k;const q=Q.qs[Q.i];if(q.opts[Q.ans]===q.w)Q.score++;drawQ()});
+$("qStart").onclick=startQ;
+drawQ();
+
+/* listening log */
+const SAMPLE=[{id:"s",mat:"範例：第一集 Jessica 與 Paul 在帳篷裡",time:"1:24:00–1:26:30",heard:"father, Fremen, desert, fear",miss:"Lisan al-Gaib、prophecy",note:"想跟讀：He cannot stop the visions.（範例紀錄，可刪除）",d:"11/26"}];
+let logs=S.get("logs",null)||SAMPLE;
+const drawLog=()=>{$("logList").innerHTML=logs.length?logs.map((l,k)=>'<li><button class="x" data-del="'+k+'">刪除</button><h4>'+esc(l.mat||"未命名素材")+' <span class="note">'+esc(l.time)+' · '+esc(l.d)+'</span></h4>'+(l.heard?'<p>聽得出：'+esc(l.heard)+'</p>':'')+(l.miss?'<p>聽不出：<b>'+esc(l.miss)+'</b></p>':'')+(l.note?'<p class="zh">'+esc(l.note)+'</p>':'')+'</li>').join(""):'<li class="note">還沒有筆記，精聽完一段就記一筆。</li>'};
+$("lf").addEventListener("submit",e=>{e.preventDefault();const g=id=>$(id).value.trim();if(!g("lMat")&&!g("lNote")&&!g("lMiss")){toast("至少填素材或筆記");return}logs=logs.filter(l=>l.id!=="s");logs.unshift({id:Date.now(),mat:g("lMat"),time:g("lTime"),heard:g("lHeard"),miss:g("lMiss"),note:g("lNote"),d:(now.getMonth()+1)+"/"+now.getDate()});S.set("logs",logs);e.target.reset();document.querySelectorAll("#steps li").forEach(li=>li.classList.remove("ck"));drawLog();toast("已存檔")});
+$("logList").addEventListener("click",e=>{const b=e.target.closest("button[data-del]");if(!b)return;logs.splice(+b.dataset.del,1);S.set("logs",logs);drawLog()});
+$("steps").addEventListener("click",e=>{const li=e.target.closest("li");if(li)li.classList.toggle("ck")});
+drawLog();
+
+/* cast */
+$("cast").innerHTML=CAST.map(c=>'<tr><td class="en" data-l="英文名"><button class="go" style="min-height:36px;font-family:Marcellus,serif;font-size:17px;text-align:left" data-say="'+esc(c[0].split(" / ")[0])+'">'+esc(c[0])+'</button></td><td data-l="中文">'+esc(c[1])+'</td><td data-l="演員">'+esc(c[2])+'</td><td data-l="聽力重點">'+esc(c[3])+'</td></tr>').join("");
+$("cast").addEventListener("click",e=>{const b=e.target.closest("button[data-say]");if(b)speak(b.dataset.say,0.85)});
+
+/* Google Drive sync */
+const FN="dune3-listening-progress.json",API="https://www.googleapis.com";
+let token=null,tokenExp=0,fileId=S.get("gfile",null),gis=null,pushT=null,busy=false;
+const cid=()=>(S.get("gcid","")||CFG_CLIENT_ID).trim();
+const stat=(m,short)=>{$("gStat").innerHTML="<b>"+esc(m)+"</b>";$("syncS").textContent=short||m};
+const loadGIS=()=>gis||(gis=new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=res;s.onerror=()=>{gis=null;rej(new Error("gis"))};document.head.appendChild(s)}));
+const live=()=>token&&Date.now()<tokenExp;
+const getToken=prompt=>new Promise((res,rej)=>{try{const tc=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:"https://www.googleapis.com/auth/drive.file",callback:r=>{if(r.error)return rej(new Error(r.error));token=r.access_token;tokenExp=Date.now()+((+r.expires_in||3600)-60)*1000;S.set("glinked",1);res()},error_callback:e=>rej(new Error(e&&e.type||"popup"))});tc.requestAccessToken({prompt})}catch(e){rej(e)}});
+const api=async(path,opt)=>{opt=opt||{};const r=await fetch(API+path,Object.assign({},opt,{headers:Object.assign({Authorization:"Bearer "+token},opt.headers||{})}));if(r.status===401){token=null;throw new Error("401")}if(r.status===404&&fileId){fileId=null;S.set("gfile",null);throw new Error("404")}if(!r.ok)throw new Error("HTTP "+r.status);return r};
+const snap=()=>({v:1,updated:+(localStorage.getItem("dune3:updated")||0),done:S.get("done",{}),known:S.get("known",{}),logs:S.get("logs",[]),di:S.get("di",0),dsc:S.get("dsc",{}),best:S.get("best",0)});
+const applyRemote=d=>{S.quiet=true;SYNC.forEach(k=>{if(d[k]!==undefined)S.set(k,d[k])});S.quiet=false;try{localStorage.setItem("dune3:updated",String(d.updated||Date.now()))}catch(e){}
+done=S.get("done",{});known=S.get("known",{});logs=S.get("logs",[]);di=S.get("di",0)%SENT.length;drawPlan();drawCard();drawLog();drawD();drawQ()};
+const find=async()=>{if(fileId)return fileId;const q=encodeURIComponent("name='"+FN+"' and trashed=false");const j=await (await api("/drive/v3/files?spaces=drive&fields=files(id,modifiedTime)&orderBy=modifiedTime desc&q="+q)).json();fileId=j.files&&j.files[0]?j.files[0].id:null;S.set("gfile",fileId);return fileId};
+const push=async()=>{const body=JSON.stringify(snap());if(await find()){await api("/upload/drive/v3/files/"+fileId+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body})}else{const b="dune3b",m="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:FN,mimeType:"application/json"})+"\r\n--"+b+"\r\nContent-Type: application/json\r\n\r\n"+body+"\r\n--"+b+"--";const j=await (await api("/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body:m})).json();fileId=j.id;S.set("gfile",fileId)}};
+const t2=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const fail=e=>{const m=String(e&&e.message||e);if(m==="401"||!live())stat("授權已過期，請按「立即同步」","雲端授權過期，按「立即同步」");else if(m==="404")stat("雲端檔案不見了，按「立即同步」會重新建立");else stat("同步失敗（"+m+"），稍後再試","同步失敗")};
+const sync=async()=>{if(busy)return;busy=true;stat("同步中…");try{if(await find()){const r=await (await api("/drive/v3/files/"+fileId+"?alt=media")).json();const lu=+(localStorage.getItem("dune3:updated")||0);if((r.updated||0)>lu){applyRemote(r);stat("已載入雲端進度 · "+t2(),"已同步 Google Drive · "+t2())}else{await push();stat("已上傳到 Google Drive · "+t2(),"已同步 Google Drive · "+t2())}}else{await push();stat("已在 Google Drive 建立進度檔 · "+t2(),"已同步 Google Drive · "+t2())}}catch(e){fail(e)}busy=false};
+onLocalChange=()=>{if(!live()){if(S.get("glinked",0))$("syncS").textContent="有新進度未上傳，按「立即同步」";return}clearTimeout(pushT);pushT=setTimeout(async()=>{try{await push();stat("已自動上傳 · "+t2(),"已同步 Google Drive · "+t2())}catch(e){fail(e)}},3000)};
+const connect=async(prompt)=>{if(!cid()){$("gSetup").open=true;show("sync");toast("請先貼上 OAuth Client ID");return}if(!(window.google&&google.accounts&&google.accounts.oauth2)){stat("載入 Google 登入中，請幾秒後再按一次");loadGIS().then(()=>stat("準備好了，請再按一次")).catch(()=>stat("無法載入 Google 登入，請檢查網路"));return}try{await getToken(prompt);await sync()}catch(e){stat(/popup/.test(e.message)?"登入視窗被擋住或已關閉，請再試一次":"授權失敗："+e.message)}};
+$("gConn").onclick=()=>connect("consent");
+$("gNow").onclick=()=>{if(live())sync();else connect(S.get("glinked",0)?"":"consent")};
+$("gOff").onclick=()=>{try{if(token&&window.google)google.accounts.oauth2.revoke(token,()=>{})}catch(e){}token=null;tokenExp=0;S.set("glinked",0);stat("已中斷連結，進度只存在這個瀏覽器","進度存在這個瀏覽器")};
+$("gSave").onclick=()=>{const v=$("gCid").value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast("Client ID 格式不對，結尾應該是 .apps.googleusercontent.com");return}S.set("gcid",v);loadGIS().catch(()=>{});toast("已儲存，可以按「連結 Google Drive」")};
+$("gCid").value=cid();
+$("gOrigin").textContent=location.origin&&location.origin!=="null"?location.origin:"https://你的帳號.github.io";
+if(cid())loadGIS().catch(()=>{});
+if(S.get("glinked",0))stat("已連結過，按「立即同步」載入雲端進度","按「雲端同步 → 立即同步」載入雲端進度");
+
+try{if(ss)ss.onvoiceschanged=()=>{}}catch(e){}
+show(S.get("tab","plan"));
+}
+</script>
+</body>
+</html>
